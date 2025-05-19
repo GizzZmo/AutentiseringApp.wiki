@@ -65,33 +65,33 @@ Bruk CKQuerySubscription for å overvåke endringer:
 
 4️⃣ Deling av data med CKShare
 For å dele brukerdata med andre brukere, bruk CKShare:
-`func shareRecord(recordID: CKRecord.ID, completion: @escaping (CKShare?) -> Void) {`
-    `database.fetch(withRecordID: recordID) { record, error in`
-        `guard let record = record else {`
-            `completion(nil)`
-            `return`
-        `}`
+```func shareRecord(recordID: CKRecord.ID, completion: @escaping (CKShare?) -> Void) {```
+    ```database.fetch(withRecordID: recordID) { record, error in```
+        ```guard let record = record else {```
+            ```completion(nil)```
+            ```return```
+        ```}```
 
-        `let share = CKShare(rootRecord: record)`
-        `share.publicPermission = .readWrite`
+        ```let share = CKShare(rootRecord: record)```
+        ```share.publicPermission = .readWrite```
 
-        `let participant = CKShare.Participant()`
-        `participant.permission = .readOnly`
-        `share.addParticipant(participant)`
+        ```let participant = CKShare.Participant()```
+        ```participant.permission = .readOnly```
+        ```share.addParticipant(participant)```
 
-        `database.save(share) { savedShare, error in`
-            `if let error = error {`
-                `print("❌ Feil ved deling: \(error.localizedDescription)")`
-                `completion(nil)`
-            `} else {`
-                `print("✅ Data delt via CKShare!")`
-                `completion(savedShare)`
-            `}`
-        `}`
-    `}`
-`}`
+        ```database.save(share) { savedShare, error in```
+            ```if let error = error {```
+                ```print("❌ Feil ved deling: \(error.localizedDescription)")```
+                ```completion(nil)```
+            ```} else {```
+                ```print("✅ Data delt via CKShare!")```
+                ```completion(savedShare)```
+            ```}```
+        ```}```
+    ```}```
+```}```
 
-
+````
 
 🎯 Nå har du:
 ✔ CloudKit-integrasjon for datalagring og synkronisering
