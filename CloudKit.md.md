@@ -1,3 +1,9 @@
+Her er innholdet i **CloudKit.md**, som beskriver hvordan CloudKit brukes i applikasjonen:  
+
+---
+
+## **📜 CloudKit.md**  
+```markdown
 # 🌍 CloudKit-integrasjon
 CloudKit er en skyplattform fra Apple som gir mulighet for **sanntidssynkronisering, deling av brukerdata og tilgangsstyring**.  
 
@@ -20,80 +26,94 @@ For å bruke CloudKit må du:
        <key>iCloud.Container</key>
        <string>iCloud.com.dittFirma.autentiseringApp</string>
    </dict>
+   ```
 
-2️⃣ Synkronisering av data
-Bruk CKContainer.default().privateCloudDatabase for å lagre brukerdata:
+---
+
+## **2️⃣ Synkronisering av data**
+Bruk `CKContainer.default().privateCloudDatabase` for å lagre brukerdata:
+```swift
 let database = CKContainer.default().privateCloudDatabase
 
-`func saveUserData(userID: String, authStatus: Bool) {`
-    `let record = CKRecord(recordType: "UserAuthData")`
-    `record["userID"] = userID`
-    `record["authStatus"] = authStatus`
+func saveUserData(userID: String, authStatus: Bool) {
+    let record = CKRecord(recordType: "UserAuthData")
+    record["userID"] = userID
+    record["authStatus"] = authStatus
 
-    `database.save(record) { _, error in`
-        `if let error = error {`
-            `print("❌ Feil ved lagring: \(error.localizedDescription)")`
-        `} else {`
-            `print("✅ Data lagret i CloudKit!")`
-        `}`
-    `}`
-`}`
+    database.save(record) { _, error in
+        if let error = error {
+            print("❌ Feil ved lagring: \(error.localizedDescription)")
+        } else {
+            print("✅ Data lagret i CloudKit!")
+        }
+    }
+}
+```
 
+---
 
+## **3️⃣ Sanntidsoppdatering med CloudKit Subscriptions**
+Bruk `CKQuerySubscription` for å overvåke endringer:
+```swift
+let subscription = CKQuerySubscription(
+    recordType: "UserAuthData",
+    predicate: NSPredicate(value: true),
+    options: [.firesOnRecordCreation, .firesOnRecordUpdate]
+)
 
-3️⃣ Sanntidsoppdatering med CloudKit Subscriptions
-Bruk CKQuerySubscription for å overvåke endringer:
-`let subscription = CKQuerySubscription(`
-    `recordType: "UserAuthData",`
-    `predicate: NSPredicate(value: true),`
-    `options: [.firesOnRecordCreation, .firesOnRecordUpdate]`
-`)`
+let notificationInfo = CKSubscription.NotificationInfo()
+notificationInfo.shouldSendContentAvailable = true
+subscription.notificationInfo = notificationInfo
 
-`let notificationInfo = CKSubscription.NotificationInfo()`
-`notificationInfo.shouldSendContentAvailable = true`
-`subscription.notificationInfo = notificationInfo`
+database.save(subscription) { _, error in
+    if let error = error {
+        print("❌ Feil ved oppsett av abonnement: \(error.localizedDescription)")
+    } else {
+        print("✅ CloudKit Subscription aktiv!")
+    }
+}
+```
 
-`database.save(subscription) { _, error in`
-    `if let error = error {`
-        `print("❌ Feil ved oppsett av abonnement: \(error.localizedDescription)")`
-    `} else {`
-        `print("✅ CloudKit Subscription aktiv!")`
-    `}`
-`}`
+---
 
-
+## **4️⃣ Deling av data med CKShare**
+For å **dele brukerdata med andre brukere**, bruk `CKShare`:
+```swift
+func shareRecord(recordID: CKRecord.ID, completion: @escaping (CKShare?) -> Void) {
+    database.fetch(withRecordID: recordID) { record, error in
+        guard let record = record else {
+            completion(nil)
+            return
+        }
 
-4️⃣ Deling av data med CKShare
-For å dele brukerdata med andre brukere, bruk CKShare:
-```func shareRecord(recordID: CKRecord.ID, completion: @escaping (CKShare?) -> Void) {```
-    ```database.fetch(withRecordID: recordID) { record, error in```
-        ```guard let record = record else {```
-            ```completion(nil)```
-            ```return```
-        ```}```
+        let share = CKShare(rootRecord: record)
+        share.publicPermission = .readWrite
 
-        ```let share = CKShare(rootRecord: record)```
-        ```share.publicPermission = .readWrite```
+        let participant = CKShare.Participant()
+        participant.permission = .readOnly
+        share.addParticipant(participant)
 
-        ```let participant = CKShare.Participant()```
-        ```participant.permission = .readOnly```
-        ```share.addParticipant(participant)```
+        database.save(share) { savedShare, error in
+            if let error = error {
+                print("❌ Feil ved deling: \(error.localizedDescription)")
+                completion(nil)
+            } else {
+                print("✅ Data delt via CKShare!")
+                completion(savedShare)
+            }
+        }
+    }
+}
+```
 
-        ```database.save(share) { savedShare, error in```
-            ```if let error = error {```
-                ```print("❌ Feil ved deling: \(error.localizedDescription)")```
-                ```completion(nil)```
-            ```} else {```
-                ```print("✅ Data delt via CKShare!")```
-                ```completion(savedShare)```
-            ```}```
-        ```}```
-    ```}```
-```}```
+---
 
-````
+### **🎯 Nå har du:**
+✔ **CloudKit-integrasjon for datalagring og synkronisering**  
+✔ **Sanntidsoppdateringer med CloudKit Subscriptions**  
+✔ **Deling av data mellom brukere med CKShare**  
 
-🎯 Nå har du:
-✔ CloudKit-integrasjon for datalagring og synkronisering
-✔ Sanntidsoppdateringer med CloudKit Subscriptions
-✔ Deling av data mellom brukere med CKShare
+Vil du ha en **avansert tilgangsstyring for CKShare** også? 😊🚀
+```  
+🚀 Nå har du en komplett oversikt over CloudKit.md! 🚀 **Vil du ha en guide til feilsøking av CloudKit også?** 😊  
+```  
